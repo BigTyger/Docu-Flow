@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { contactFormSchema, type ContactFormData } from "@shared/schema";
-import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown, ChevronLeft, ChevronRight, X, Quote, Send, Loader2, FileText, Mail } from "lucide-react";
+import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown, ChevronLeft, ChevronRight, X, Quote, Send, Loader2, FileText, Mail, Download, Clock, Award } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import logoImage from "@assets/generated_images/professional_la_architecture_firm_logo.png";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
@@ -30,22 +31,23 @@ import corporateHqImage from "@assets/generated_images/futuristic_corporate_head
 import hotelLobbyImage from "@assets/generated_images/luxury_hotel_lobby_atrium.png";
 import hillsideImage from "@assets/generated_images/hillside_cantilever_residence_sunset.png";
 
-import team1 from "@assets/generated_images/male_architect_headshot_1.png";
-import team2 from "@assets/generated_images/female_architect_headshot_1.png";
-import team3 from "@assets/generated_images/male_architect_headshot_2.png";
-import team4 from "@assets/generated_images/female_architect_headshot_2.png";
-import team5 from "@assets/generated_images/male_engineer_headshot.png";
-import team6 from "@assets/generated_images/female_interior_architect.png";
-import team7 from "@assets/generated_images/male_project_manager.png";
-import team8 from "@assets/generated_images/female_sustainability_consultant.png";
-import team9 from "@assets/generated_images/male_architect_headshot_3.png";
-import team10 from "@assets/generated_images/female_design_director.png";
-import team11 from "@assets/generated_images/male_construction_manager.png";
-import team12 from "@assets/generated_images/female_landscape_architect.png";
-import team13 from "@assets/generated_images/male_planning_consultant.png";
-import team14 from "@assets/generated_images/female_technical_architect.png";
-import team15 from "@assets/generated_images/male_associate_architect.png";
-import team16 from "@assets/generated_images/female_client_relations.png";
+import stockTeam1 from "@assets/stock_images/professional_busines_45df4515.jpg";
+import stockTeam2 from "@assets/stock_images/female_business_prof_8e724ab5.jpg";
+import stockTeam3 from "@assets/stock_images/male_architect_engin_23d5f90e.jpg";
+import stockTeam4 from "@assets/stock_images/female_business_prof_3725fa31.jpg";
+import stockTeam5 from "@assets/stock_images/professional_busines_9c6600d1.jpg";
+import stockTeam6 from "@assets/stock_images/female_business_prof_2ce8cdb9.jpg";
+import stockTeam7 from "@assets/stock_images/male_architect_engin_b1afd133.jpg";
+import stockTeam8 from "@assets/stock_images/female_business_prof_0862ae5e.jpg";
+import stockTeam9 from "@assets/stock_images/professional_busines_95ca58bd.jpg";
+import stockTeam10 from "@assets/stock_images/female_business_prof_8867df09.jpg";
+import stockTeam11 from "@assets/stock_images/male_architect_engin_ab8b7dc8.jpg";
+import stockTeam12 from "@assets/stock_images/female_business_prof_d4d61539.jpg";
+import stockTeam13 from "@assets/stock_images/professional_busines_1bc4f6b1.jpg";
+import stockTeam14 from "@assets/stock_images/female_business_prof_a6737017.jpg";
+import stockTeam15 from "@assets/stock_images/male_architect_engin_1269f5a8.jpg";
+import stockTeam16 from "@assets/stock_images/female_business_prof_a3c4df61.jpg";
+import darkLogo from "@assets/generated_images/la_monogram_logo_black_background.png";
 
 const PHONE_NUMBER = "817-357-8105";
 const PHONE_LINK = `tel:+1${PHONE_NUMBER.replace(/-/g, "")}`;
@@ -78,22 +80,22 @@ const services = [
 ];
 
 const teamMembers = [
-  { image: team1, name: "Jonathan Lerner", title: "Principal Architect & Founder" },
-  { image: team2, name: "Sarah Mitchell", title: "Senior Partner" },
-  { image: team3, name: "Michael Chen", title: "Lead Architect" },
-  { image: team4, name: "Emily Rodriguez", title: "Senior Urban Planner" },
-  { image: team5, name: "Robert Davidson", title: "Structural Engineer" },
-  { image: team6, name: "Jessica Park", title: "Interior Architect" },
-  { image: team7, name: "David Thompson", title: "Project Manager" },
-  { image: team8, name: "Amanda Green", title: "Sustainability Consultant" },
-  { image: team9, name: "Kevin Yamamoto", title: "Design Director" },
-  { image: team10, name: "Victoria Williams", title: "Creative Director" },
-  { image: team11, name: "Carlos Martinez", title: "Construction Manager" },
-  { image: team12, name: "Rachel Foster", title: "Landscape Architect" },
-  { image: team13, name: "William Harper", title: "Planning Consultant" },
-  { image: team14, name: "Nicole Zhang", title: "Technical Architect" },
-  { image: team15, name: "James Wilson", title: "Associate Architect" },
-  { image: team16, name: "Catherine Brooks", title: "Client Relations Director" },
+  { image: stockTeam1, name: "Jonathan Lerner", title: "Principal Architect & Founder", bio: "Jonathan founded the firm with a vision to create architecture that inspires and endures. His designs have been featured in Architectural Digest and won numerous national awards.", experience: 28, specialties: ["High-Rise Design", "Sustainable Architecture", "Urban Development"] },
+  { image: stockTeam2, name: "Sarah Mitchell", title: "Senior Partner", bio: "Sarah brings over two decades of experience in commercial and residential architecture. She leads our New York office and oversees major client relationships.", experience: 22, specialties: ["Commercial Architecture", "Client Relations", "Project Leadership"] },
+  { image: stockTeam3, name: "Michael Chen", title: "Lead Architect", bio: "Michael specializes in innovative structural solutions and has led the design of several award-winning commercial buildings across the East Coast.", experience: 15, specialties: ["Structural Innovation", "Commercial Design", "LEED Certification"] },
+  { image: stockTeam4, name: "Emily Rodriguez", title: "Senior Urban Planner", bio: "Emily transforms communities through thoughtful urban planning. Her master plans have revitalized neighborhoods in major cities across America.", experience: 18, specialties: ["Master Planning", "Community Development", "Zoning Strategy"] },
+  { image: stockTeam5, name: "Robert Davidson", title: "Structural Engineer", bio: "Robert ensures every design is structurally sound and innovative. His engineering solutions enable ambitious architectural visions to become reality.", experience: 20, specialties: ["Structural Analysis", "Foundation Design", "Seismic Engineering"] },
+  { image: stockTeam6, name: "Jessica Park", title: "Interior Architect", bio: "Jessica creates interior spaces that seamlessly blend aesthetics with functionality. Her work spans luxury residences to corporate headquarters.", experience: 12, specialties: ["Interior Design", "Space Planning", "Material Selection"] },
+  { image: stockTeam7, name: "David Thompson", title: "Project Manager", bio: "David ensures every project is delivered on time and within budget. His meticulous approach has earned the trust of clients nationwide.", experience: 16, specialties: ["Project Coordination", "Budget Management", "Timeline Optimization"] },
+  { image: stockTeam8, name: "Amanda Green", title: "Sustainability Consultant", bio: "Amanda leads our green building initiatives, helping clients achieve environmental certifications while reducing operational costs.", experience: 10, specialties: ["LEED Certification", "Energy Efficiency", "Sustainable Materials"] },
+  { image: stockTeam9, name: "Kevin Yamamoto", title: "Design Director", bio: "Kevin oversees the creative direction of all projects, ensuring each design reflects our commitment to innovation and timeless aesthetics.", experience: 14, specialties: ["Design Leadership", "3D Visualization", "Concept Development"] },
+  { image: stockTeam10, name: "Victoria Williams", title: "Creative Director", bio: "Victoria brings artistic vision to architectural projects, bridging the gap between conceptual design and practical implementation.", experience: 17, specialties: ["Creative Strategy", "Brand Architecture", "Visual Identity"] },
+  { image: stockTeam11, name: "Carlos Martinez", title: "Construction Manager", bio: "Carlos oversees construction phases, ensuring quality craftsmanship and adherence to architectural specifications on every project.", experience: 19, specialties: ["Construction Oversight", "Quality Control", "Contractor Relations"] },
+  { image: stockTeam12, name: "Rachel Foster", title: "Landscape Architect", bio: "Rachel integrates natural elements into our designs, creating outdoor spaces that complement and enhance the built environment.", experience: 11, specialties: ["Landscape Design", "Environmental Planning", "Outdoor Living Spaces"] },
+  { image: stockTeam13, name: "William Harper", title: "Planning Consultant", bio: "William navigates complex regulatory environments, securing approvals and permits for projects of all scales and complexities.", experience: 21, specialties: ["Regulatory Compliance", "Permit Acquisition", "Municipal Relations"] },
+  { image: stockTeam14, name: "Nicole Zhang", title: "Technical Architect", bio: "Nicole bridges design and engineering, producing technical drawings and specifications that bring architectural visions to life.", experience: 9, specialties: ["Technical Documentation", "BIM Modeling", "Construction Documents"] },
+  { image: stockTeam15, name: "James Wilson", title: "Associate Architect", bio: "James supports senior architects on complex projects, bringing fresh perspectives and innovative solutions to design challenges.", experience: 6, specialties: ["Residential Design", "3D Rendering", "Client Presentations"] },
+  { image: stockTeam16, name: "Catherine Brooks", title: "Client Relations Director", bio: "Catherine ensures every client receives personalized attention and exceptional service throughout their architectural journey with us.", experience: 13, specialties: ["Client Communication", "Project Onboarding", "Relationship Management"] },
 ];
 
 const testimonials = [
@@ -509,6 +511,8 @@ function ServicesSection() {
 }
 
 function TeamSection() {
+  const [selectedMember, setSelectedMember] = useState<typeof teamMembers[0] | null>(null);
+
   return (
     <section id="team" className="py-20 md:py-28 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -528,7 +532,8 @@ function TeamSection() {
           {teamMembers.map((member, index) => (
             <AnimatedSection key={index}>
               <div
-                className="group text-center"
+                className="group text-center cursor-pointer"
+                onClick={() => setSelectedMember(member)}
                 data-testid={`team-member-${index}`}
               >
                 <div className="relative mb-3 overflow-hidden rounded-md aspect-square">
@@ -550,6 +555,62 @@ function TeamSection() {
           ))}
         </div>
       </div>
+
+      <Dialog open={!!selectedMember} onOpenChange={(open) => !open && setSelectedMember(null)}>
+        <DialogContent className="max-w-2xl" data-testid="dialog-team-member">
+          <DialogTitle className="sr-only">
+            {selectedMember?.name} Profile
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            View the full profile of {selectedMember?.name} including their bio, experience, and specialties.
+          </DialogDescription>
+          {selectedMember && (
+            <div className="flex flex-col md:flex-row gap-6">
+              <div className="flex-shrink-0">
+                <img
+                  src={selectedMember.image}
+                  alt={selectedMember.name}
+                  className="w-40 h-40 md:w-48 md:h-48 rounded-md object-cover mx-auto"
+                  data-testid="img-team-member-profile"
+                />
+              </div>
+              <div className="flex-1 space-y-4">
+                <div>
+                  <h3 className="font-display text-2xl font-bold text-foreground" data-testid="text-team-member-name">
+                    {selectedMember.name}
+                  </h3>
+                  <p className="text-primary font-medium" data-testid="text-team-member-title">
+                    {selectedMember.title}
+                  </p>
+                </div>
+                
+                <p className="text-muted-foreground leading-relaxed" data-testid="text-team-member-bio">
+                  {selectedMember.bio}
+                </p>
+                
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Clock className="w-4 h-4 text-primary" />
+                  <span data-testid="text-team-member-experience">{selectedMember.experience} Years of Experience</span>
+                </div>
+                
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Award className="w-4 h-4 text-primary" />
+                    <span className="text-sm font-medium text-foreground">Specialties</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedMember.specialties.map((specialty, idx) => (
+                      <Badge key={idx} variant="secondary" data-testid={`badge-specialty-${idx}`}>
+                        {specialty}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
@@ -792,6 +853,137 @@ function ContactSection() {
   );
 }
 
+function BusinessCardSection() {
+  const [isFlipped, setIsFlipped] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const handleDownload = () => {
+    const link = document.createElement('a');
+    link.href = darkLogo;
+    link.download = 'lannylernerthearchitech-business-card.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  return (
+    <section id="business-card" className="py-20 md:py-28 bg-muted/30">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection>
+          <div className="text-center mb-16">
+            <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+              Our Business Card
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Connect with us and keep our contact information handy. Click or hover to flip the card.
+            </p>
+          </div>
+        </AnimatedSection>
+
+        <AnimatedSection>
+          <div className="flex flex-col items-center gap-8">
+            <div 
+              className="relative cursor-pointer"
+              style={{ perspective: "1000px" }}
+              onClick={() => setIsFlipped(!isFlipped)}
+              onMouseEnter={() => setIsFlipped(true)}
+              onMouseLeave={() => setIsFlipped(false)}
+              data-testid="business-card-container"
+            >
+              <div
+                ref={cardRef}
+                className="relative w-[350px] h-[200px] sm:w-[400px] sm:h-[230px] transition-transform duration-700"
+                style={{
+                  transformStyle: "preserve-3d",
+                  transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)"
+                }}
+              >
+                <div 
+                  className="absolute inset-0 rounded-md shadow-xl bg-gradient-to-br from-gray-900 to-gray-800 p-6 flex flex-col justify-between"
+                  style={{ backfaceVisibility: "hidden" }}
+                  data-testid="business-card-front"
+                >
+                  <div className="flex items-start gap-4">
+                    <img 
+                      src={darkLogo} 
+                      alt="Company Logo" 
+                      className="w-16 h-16 rounded-md object-cover"
+                    />
+                    <div>
+                      <h3 className="font-display text-xl font-bold text-white">
+                        LannyLernerthearchitech
+                      </h3>
+                      <p className="text-gray-300 text-sm mt-1">
+                        Designing Iconic Spaces Across America
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-12 h-1 bg-primary rounded-full" />
+                    <p className="text-gray-400 text-xs">Architecture & Design Excellence</p>
+                  </div>
+                </div>
+
+                <div 
+                  className="absolute inset-0 rounded-md shadow-xl bg-white p-4 flex"
+                  style={{ 
+                    backfaceVisibility: "hidden",
+                    transform: "rotateY(180deg)"
+                  }}
+                  data-testid="business-card-back"
+                >
+                  <div className="flex-1 flex flex-col justify-between text-gray-800">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Phone className="w-4 h-4 text-primary" />
+                        <span className="text-sm font-medium">{PHONE_NUMBER}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Mail className="w-4 h-4 text-primary" />
+                        <span className="text-xs">{EMAIL_ADDRESS}</span>
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-xs text-gray-500 font-medium">Office Locations:</p>
+                      <div className="flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-primary" />
+                        <span className="text-xs">New York</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-primary" />
+                        <span className="text-xs">Minnesota</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center justify-center pl-3 border-l border-gray-200">
+                    <img 
+                      src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://lannylernerthearchitech.com"
+                      alt="QR Code"
+                      className="w-24 h-24"
+                      data-testid="img-qr-code"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Scan to visit</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <Button
+              onClick={handleDownload}
+              variant="outline"
+              className="flex items-center gap-2"
+              data-testid="button-download-business-card"
+            >
+              <Download className="w-4 h-4" />
+              Download Business Card
+            </Button>
+          </div>
+        </AnimatedSection>
+      </div>
+    </section>
+  );
+}
+
 function FreeQuoteSection() {
   const scrollToContact = () => {
     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
@@ -844,12 +1036,15 @@ function Footer() {
     <footer className="py-10 bg-card border-t border-card-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center">
-          <img
-            src={logoImage}
-            alt="LannyLernerthearchitech Logo"
-            className="h-20 w-20 mb-4 rounded-md"
-            data-testid="img-footer-logo"
-          />
+          <div className="bg-white dark:bg-white/95 p-3 rounded-md mb-4 shadow-sm">
+            <img
+              src={logoImage}
+              alt="LannyLernerthearchitech Logo"
+              className="h-16 w-16 rounded-md object-contain"
+              style={{ mixBlendMode: "multiply" }}
+              data-testid="img-footer-logo"
+            />
+          </div>
           <h3 className="font-display text-xl font-bold text-foreground mb-2">
             LannyLernerthearchitech
           </h3>
@@ -881,13 +1076,13 @@ function Footer() {
               href="https://www.bbb.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block"
+              className="inline-block bg-white p-3 rounded-md shadow-sm"
               data-testid="link-bbb-badge"
             >
               <img
                 src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSd66Attxejk5EuZhvIc6brde9KKcMBHCaE5WMkB1mzXjkO0Ts57bZdqcI-&s=10"
                 alt="BBB Accredited Business"
-                className="h-16 w-auto"
+                className="h-12 w-auto"
               />
             </a>
           </div>
@@ -944,6 +1139,7 @@ export default function HomePage() {
       <TestimonialsSection />
       <TeamSection />
       <LocationsSection />
+      <BusinessCardSection />
       <FreeQuoteSection />
       <ContactSection />
       <Footer />
