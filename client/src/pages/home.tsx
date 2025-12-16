@@ -1,0 +1,517 @@
+import { useState, useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown } from "lucide-react";
+
+import heroImage from "@assets/generated_images/modern_skyscraper_hero_image.png";
+import residentialImage from "@assets/generated_images/luxury_residential_architecture.png";
+import commercialImage from "@assets/generated_images/commercial_office_building.png";
+import interiorImage from "@assets/generated_images/luxury_interior_design.png";
+import urbanImage from "@assets/generated_images/urban_planning_rendering.png";
+import sustainableImage from "@assets/generated_images/sustainable_green_building.png";
+import museumImage from "@assets/generated_images/museum_architectural_design.png";
+import waterfrontImage from "@assets/generated_images/waterfront_residential_complex.png";
+
+import team1 from "@assets/generated_images/male_architect_headshot_1.png";
+import team2 from "@assets/generated_images/female_architect_headshot_1.png";
+import team3 from "@assets/generated_images/male_architect_headshot_2.png";
+import team4 from "@assets/generated_images/female_architect_headshot_2.png";
+import team5 from "@assets/generated_images/male_engineer_headshot.png";
+import team6 from "@assets/generated_images/female_interior_architect.png";
+import team7 from "@assets/generated_images/male_project_manager.png";
+import team8 from "@assets/generated_images/female_sustainability_consultant.png";
+import team9 from "@assets/generated_images/male_architect_headshot_3.png";
+import team10 from "@assets/generated_images/female_design_director.png";
+import team11 from "@assets/generated_images/male_construction_manager.png";
+import team12 from "@assets/generated_images/female_landscape_architect.png";
+import team13 from "@assets/generated_images/male_planning_consultant.png";
+import team14 from "@assets/generated_images/female_technical_architect.png";
+import team15 from "@assets/generated_images/male_associate_architect.png";
+import team16 from "@assets/generated_images/female_client_relations.png";
+
+const PHONE_NUMBER = "817-357-8105";
+const PHONE_LINK = `tel:+1${PHONE_NUMBER.replace(/-/g, "")}`;
+
+const galleryImages = [
+  { src: residentialImage, alt: "Luxury Residential Architecture" },
+  { src: commercialImage, alt: "Commercial Office Building" },
+  { src: interiorImage, alt: "Luxury Interior Design" },
+  { src: urbanImage, alt: "Urban Master Planning" },
+  { src: sustainableImage, alt: "Sustainable Green Building" },
+  { src: museumImage, alt: "Museum Architectural Design" },
+  { src: waterfrontImage, alt: "Waterfront Residential Complex" },
+];
+
+const services = [
+  { icon: Home, title: "Residential Architecture", description: "Custom luxury homes and residential developments designed for modern living." },
+  { icon: Building2, title: "Commercial Architecture", description: "Corporate headquarters, office buildings, and retail spaces that inspire." },
+  { icon: Compass, title: "Urban Planning", description: "Master-planned communities and urban developments that shape cities." },
+  { icon: PenTool, title: "Interior Design", description: "Sophisticated interior spaces that blend form and function seamlessly." },
+  { icon: Leaf, title: "Sustainable Architecture", description: "Eco-friendly designs that minimize environmental impact." },
+  { icon: Wrench, title: "Renovation & Remodeling", description: "Transforming existing spaces into modern architectural marvels." },
+];
+
+const teamMembers = [
+  { image: team1, name: "Jonathan Lerner", title: "Principal Architect & Founder" },
+  { image: team2, name: "Sarah Mitchell", title: "Senior Partner" },
+  { image: team3, name: "Michael Chen", title: "Lead Architect" },
+  { image: team4, name: "Emily Rodriguez", title: "Senior Urban Planner" },
+  { image: team5, name: "Robert Davidson", title: "Structural Engineer" },
+  { image: team6, name: "Jessica Park", title: "Interior Architect" },
+  { image: team7, name: "David Thompson", title: "Project Manager" },
+  { image: team8, name: "Amanda Green", title: "Sustainability Consultant" },
+  { image: team9, name: "Kevin Yamamoto", title: "Design Director" },
+  { image: team10, name: "Victoria Williams", title: "Creative Director" },
+  { image: team11, name: "Carlos Martinez", title: "Construction Manager" },
+  { image: team12, name: "Rachel Foster", title: "Landscape Architect" },
+  { image: team13, name: "William Harper", title: "Planning Consultant" },
+  { image: team14, name: "Nicole Zhang", title: "Technical Architect" },
+  { image: team15, name: "James Wilson", title: "Associate Architect" },
+  { image: team16, name: "Catherine Brooks", title: "Client Relations Director" },
+];
+
+function useScrollAnimation() {
+  const [isVisible, setIsVisible] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (ref.current) {
+      observer.observe(ref.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, isVisible };
+}
+
+function AnimatedSection({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const { ref, isVisible } = useScrollAnimation();
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-700 ease-out ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"} ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function HeroSection() {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLoaded(true);
+  }, []);
+
+  const scrollToAbout = () => {
+    document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <section className="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
+      <div
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${heroImage})` }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70" />
+      
+      <div className={`relative z-10 text-center px-4 max-w-4xl mx-auto transition-all duration-1000 ${loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
+        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight">
+          LannyLernerthearchitech
+        </h1>
+        <p className="text-lg sm:text-xl md:text-2xl text-white/90 mb-10 font-light tracking-wide">
+          Designing Iconic Spaces Across America
+        </p>
+        <Button
+          size="lg"
+          asChild
+          className="bg-white/10 backdrop-blur-md border border-white/30 text-white text-lg px-8 py-6 rounded-md transition-all duration-300"
+          data-testid="button-call-hero"
+        >
+          <a href={PHONE_LINK} className="flex items-center gap-3">
+            <Phone className="w-5 h-5" />
+            <span className="font-semibold">Call Now: {PHONE_NUMBER}</span>
+          </a>
+        </Button>
+      </div>
+
+      <button
+        onClick={scrollToAbout}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/80 animate-bounce cursor-pointer"
+        aria-label="Scroll to learn more"
+        data-testid="button-scroll-down"
+      >
+        <ChevronDown className="w-8 h-8" />
+      </button>
+    </section>
+  );
+}
+
+function AboutSection() {
+  return (
+    <section id="about" className="py-20 md:py-28 bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection>
+          <div className="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
+            <div>
+              <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
+                Architecture That Inspires
+              </h2>
+              <div className="space-y-4 text-muted-foreground text-lg leading-relaxed">
+                <p>
+                  LannyLernerthearchitech is a nationwide architectural firm with offices in 
+                  <span className="text-foreground font-medium"> New York</span> and 
+                  <span className="text-foreground font-medium"> Minnesota</span>, delivering 
+                  modern, sustainable, and luxury architectural solutions across all 50 states.
+                </p>
+                <p>
+                  Our designs blend innovation, functionality, and timeless aesthetics. From 
+                  iconic skyscrapers to intimate residential spaces, we create environments 
+                  that elevate the human experience.
+                </p>
+                <p>
+                  With decades of combined expertise and a passion for architectural excellence, 
+                  our team transforms visions into reality, one project at a time.
+                </p>
+              </div>
+              <div className="mt-8 flex items-center gap-4">
+                <Button asChild data-testid="button-call-about">
+                  <a href={PHONE_LINK} className="flex items-center gap-2">
+                    <Phone className="w-4 h-4" />
+                    Discuss Your Project
+                  </a>
+                </Button>
+              </div>
+            </div>
+            <div className="relative">
+              <img
+                src={commercialImage}
+                alt="Modern Commercial Architecture"
+                className="rounded-md shadow-2xl w-full object-cover aspect-[4/3]"
+              />
+              <div className="absolute -bottom-6 -left-6 bg-card border border-card-border p-6 rounded-md shadow-lg hidden md:block">
+                <p className="text-3xl font-display font-bold text-foreground">50+</p>
+                <p className="text-muted-foreground text-sm">States Served</p>
+              </div>
+            </div>
+          </div>
+        </AnimatedSection>
+      </div>
+    </section>
+  );
+}
+
+function GallerySection() {
+  return (
+    <section id="portfolio" className="py-20 md:py-28 bg-muted/30">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection>
+          <div className="text-center mb-16">
+            <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+              Our Portfolio
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Explore our diverse collection of architectural achievements spanning residential, 
+              commercial, and urban developments.
+            </p>
+          </div>
+        </AnimatedSection>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {galleryImages.map((image, index) => (
+            <AnimatedSection key={index}>
+              <div
+                className="group relative overflow-hidden rounded-md aspect-[4/3] cursor-pointer"
+                data-testid={`gallery-image-${index}`}
+              >
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                  <p className="text-white font-medium text-sm">{image.alt}</p>
+                </div>
+              </div>
+            </AnimatedSection>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ServicesSection() {
+  return (
+    <section id="services" className="py-20 md:py-28 bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection>
+          <div className="text-center mb-16">
+            <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+              Our Services
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Comprehensive architectural services tailored to bring your vision to life.
+            </p>
+          </div>
+        </AnimatedSection>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {services.map((service, index) => (
+            <AnimatedSection key={index}>
+              <Card
+                className="p-6 h-full hover-elevate transition-all duration-300 cursor-default"
+                data-testid={`service-card-${index}`}
+              >
+                <div className="w-12 h-12 rounded-md bg-primary/10 flex items-center justify-center mb-4">
+                  <service.icon className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="font-display text-xl font-semibold text-foreground mb-2">
+                  {service.title}
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  {service.description}
+                </p>
+              </Card>
+            </AnimatedSection>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TeamSection() {
+  return (
+    <section id="team" className="py-20 md:py-28 bg-muted/30">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection>
+          <div className="text-center mb-16">
+            <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+              Meet Our Team
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              A talented collective of architects, designers, and planners dedicated to 
+              creating exceptional spaces.
+            </p>
+          </div>
+        </AnimatedSection>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+          {teamMembers.map((member, index) => (
+            <AnimatedSection key={index}>
+              <div
+                className="group text-center"
+                data-testid={`team-member-${index}`}
+              >
+                <div className="relative mb-3 overflow-hidden rounded-md aspect-square">
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                </div>
+                <h3 className="font-semibold text-foreground text-sm md:text-base truncate">
+                  {member.name}
+                </h3>
+                <p className="text-muted-foreground text-xs md:text-sm truncate">
+                  {member.title}
+                </p>
+              </div>
+            </AnimatedSection>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LocationsSection() {
+  return (
+    <section id="locations" className="py-20 md:py-28 bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection>
+          <div className="text-center mb-16">
+            <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+              Our Locations
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Strategically positioned to serve clients across the nation.
+            </p>
+          </div>
+        </AnimatedSection>
+
+        <AnimatedSection>
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            <Card className="p-8 text-center" data-testid="location-new-york">
+              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <MapPin className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="font-display text-2xl font-bold text-foreground mb-2">
+                New York
+              </h3>
+              <p className="text-muted-foreground">
+                East Coast Headquarters
+              </p>
+            </Card>
+
+            <Card className="p-8 text-center" data-testid="location-minnesota">
+              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                <MapPin className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="font-display text-2xl font-bold text-foreground mb-2">
+                Minnesota
+              </h3>
+              <p className="text-muted-foreground">
+                Midwest Regional Office
+              </p>
+            </Card>
+          </div>
+        </AnimatedSection>
+
+        <AnimatedSection>
+          <div className="mt-12 text-center">
+            <div className="inline-flex items-center gap-3 bg-muted/50 px-6 py-4 rounded-md">
+              <Building2 className="w-6 h-6 text-primary" />
+              <span className="text-lg font-medium text-foreground">
+                Serving Clients Across All 50 U.S. States
+              </span>
+            </div>
+          </div>
+        </AnimatedSection>
+      </div>
+    </section>
+  );
+}
+
+function ContactSection() {
+  return (
+    <section id="contact" className="py-20 md:py-28 bg-muted/30">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection>
+          <div className="text-center">
+            <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+              Ready to Start Your Project?
+            </h2>
+            <p className="text-muted-foreground text-lg mb-10 max-w-2xl mx-auto">
+              Let's discuss how we can bring your architectural vision to life. 
+              Our team is ready to listen.
+            </p>
+            
+            <div className="mb-8">
+              <a
+                href={PHONE_LINK}
+                className="inline-flex items-center gap-3 text-3xl md:text-4xl lg:text-5xl font-display font-bold text-primary transition-colors"
+                data-testid="link-phone-contact"
+              >
+                <Phone className="w-8 h-8 md:w-10 md:h-10" />
+                {PHONE_NUMBER}
+              </a>
+            </div>
+
+            <Button
+              size="lg"
+              asChild
+              className="px-10 py-6 text-lg"
+              data-testid="button-call-contact"
+            >
+              <a href={PHONE_LINK} className="flex items-center gap-2">
+                <Phone className="w-5 h-5" />
+                Call Now
+              </a>
+            </Button>
+          </div>
+        </AnimatedSection>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="py-10 bg-card border-t border-card-border">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <h3 className="font-display text-xl font-bold text-foreground mb-2">
+            LannyLernerthearchitech
+          </h3>
+          <p className="text-muted-foreground text-sm mb-4">
+            Architecture Services Nationwide
+          </p>
+          <a
+            href={PHONE_LINK}
+            className="text-muted-foreground text-sm flex items-center justify-center gap-2"
+            data-testid="link-phone-footer"
+          >
+            <Phone className="w-4 h-4" />
+            {PHONE_NUMBER}
+          </a>
+          <p className="text-muted-foreground/60 text-xs mt-6">
+            &copy; 2025 LannyLernerthearchitech. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function MobileCallButton() {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsVisible(window.scrollY > 400);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <a
+      href={PHONE_LINK}
+      className={`fixed bottom-6 right-6 z-50 md:hidden flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-full shadow-lg transition-all duration-300 ${
+        isVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0"
+      }`}
+      data-testid="button-call-mobile-sticky"
+    >
+      <Phone className="w-5 h-5" />
+      <span className="font-semibold">Call Now</span>
+    </a>
+  );
+}
+
+export default function HomePage() {
+  useEffect(() => {
+    document.documentElement.style.scrollBehavior = "smooth";
+    return () => {
+      document.documentElement.style.scrollBehavior = "";
+    };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <HeroSection />
+      <AboutSection />
+      <GallerySection />
+      <ServicesSection />
+      <TeamSection />
+      <LocationsSection />
+      <ContactSection />
+      <Footer />
+      <MobileCallButton />
+    </div>
+  );
+}
