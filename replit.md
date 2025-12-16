@@ -64,6 +64,9 @@ attached_assets/  # Static assets including AI-generated images
 - Added testimonials section with 5 client quotes and rotating carousel functionality
 - Implemented lightbox gallery for portfolio images with keyboard navigation (arrow keys + escape)
 - All sections have scroll-triggered animations for visual polish
+- Expanded portfolio gallery from 7 to 13 AI-generated architecture images
+- Added contact form with Name, Email, Phone, Address, and Message fields
+- Integrated Telegram bot for receiving contact form submissions (requires TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID secrets)
 
 ## External Dependencies
 
