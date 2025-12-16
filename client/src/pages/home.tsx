@@ -11,7 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { contactFormSchema, type ContactFormData } from "@shared/schema";
-import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown, ChevronLeft, ChevronRight, X, Quote, Send, Loader2 } from "lucide-react";
+import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown, ChevronLeft, ChevronRight, X, Quote, Send, Loader2, FileText } from "lucide-react";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 import heroImage from "@assets/generated_images/modern_skyscraper_hero_image.png";
@@ -789,11 +789,58 @@ function ContactSection() {
   );
 }
 
+function FreeQuoteSection() {
+  const scrollToContact = () => {
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <section className="py-16 md:py-20 bg-primary text-primary-foreground">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <AnimatedSection>
+          <FileText className="w-12 h-12 mx-auto mb-4 opacity-90" />
+          <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
+            Get Your Free Quote Today
+          </h2>
+          <p className="text-lg opacity-90 mb-8 max-w-2xl mx-auto">
+            Ready to bring your architectural vision to life? Contact us for a complimentary 
+            consultation and project estimate. No obligation, just expert guidance.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <Button
+              size="lg"
+              variant="secondary"
+              onClick={scrollToContact}
+              className="px-8"
+              data-testid="button-free-quote"
+            >
+              <FileText className="w-5 h-5 mr-2" />
+              Request Free Quote
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              asChild
+              className="border-primary-foreground/30 text-primary-foreground bg-transparent px-8"
+              data-testid="button-call-free-quote"
+            >
+              <a href={PHONE_LINK} className="flex items-center gap-2">
+                <Phone className="w-5 h-5" />
+                Call {PHONE_NUMBER}
+              </a>
+            </Button>
+          </div>
+        </AnimatedSection>
+      </div>
+    </section>
+  );
+}
+
 function Footer() {
   return (
     <footer className="py-10 bg-card border-t border-card-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
+        <div className="flex flex-col items-center">
           <h3 className="font-display text-xl font-bold text-foreground mb-2">
             LannyLernerthearchitech
           </h3>
@@ -802,13 +849,30 @@ function Footer() {
           </p>
           <a
             href={PHONE_LINK}
-            className="text-muted-foreground text-sm flex items-center justify-center gap-2"
+            className="text-muted-foreground text-sm flex items-center justify-center gap-2 mb-6"
             data-testid="link-phone-footer"
           >
             <Phone className="w-4 h-4" />
             {PHONE_NUMBER}
           </a>
-          <p className="text-muted-foreground/60 text-xs mt-6">
+          
+          <div className="mb-6">
+            <a
+              href="https://www.bbb.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block"
+              data-testid="link-bbb-badge"
+            >
+              <img
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSd66Attxejk5EuZhvIc6brde9KKcMBHCaE5WMkB1mzXjkO0Ts57bZdqcI-&s=10"
+                alt="BBB Accredited Business"
+                className="h-16 w-auto"
+              />
+            </a>
+          </div>
+          
+          <p className="text-muted-foreground/60 text-xs">
             &copy; 2025 LannyLernerthearchitech. All rights reserved.
           </p>
         </div>
@@ -860,6 +924,7 @@ export default function HomePage() {
       <TestimonialsSection />
       <TeamSection />
       <LocationsSection />
+      <FreeQuoteSection />
       <ContactSection />
       <Footer />
       <MobileCallButton />
