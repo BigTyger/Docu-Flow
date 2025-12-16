@@ -57,6 +57,13 @@ attached_assets/  # Static assets including AI-generated images
 - Responsive image grids (1 col mobile → 2-3 tablet → 4-5 desktop)
 - Hover animations on gallery images and service cards
 - Prominent phone CTA button with blurred glass effect
+- **Lightbox Gallery**: Click portfolio images to view full-size with prev/next navigation and keyboard controls
+- **Testimonials Carousel**: Auto-rotating client quotes (6s interval) with dot navigation, pauses on hover
+
+### Recent Changes (Dec 2024)
+- Added testimonials section with 5 client quotes and rotating carousel functionality
+- Implemented lightbox gallery for portfolio images with keyboard navigation (arrow keys + escape)
+- All sections have scroll-triggered animations for visual polish
 
 ## External Dependencies
 
