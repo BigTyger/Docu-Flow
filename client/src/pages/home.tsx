@@ -1,7 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown, ChevronLeft, ChevronRight, X, Quote } from "lucide-react";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 import heroImage from "@assets/generated_images/modern_skyscraper_hero_image.png";
 import residentialImage from "@assets/generated_images/luxury_residential_architecture.png";
@@ -68,6 +70,39 @@ const teamMembers = [
   { image: team14, name: "Nicole Zhang", title: "Technical Architect" },
   { image: team15, name: "James Wilson", title: "Associate Architect" },
   { image: team16, name: "Catherine Brooks", title: "Client Relations Director" },
+];
+
+const testimonials = [
+  {
+    quote: "LannyLernerthearchitech transformed our vision into an architectural masterpiece. Their attention to detail and innovative approach exceeded all our expectations.",
+    author: "Margaret Sullivan",
+    title: "CEO, Sullivan Enterprises",
+    location: "New York, NY"
+  },
+  {
+    quote: "Working with this team was an absolute pleasure. They delivered a sustainable commercial building that has become a landmark in our community.",
+    author: "Richard Hayes",
+    title: "Director, Hayes Development Group",
+    location: "Minneapolis, MN"
+  },
+  {
+    quote: "From concept to completion, the professionalism and creativity of LannyLernerthearchitech made our dream home a reality. We couldn't be happier.",
+    author: "Jennifer & Marcus Chen",
+    title: "Homeowners",
+    location: "San Francisco, CA"
+  },
+  {
+    quote: "Their urban planning expertise helped us revitalize an entire neighborhood. The transformation has been nothing short of remarkable.",
+    author: "David Mitchell",
+    title: "City Planning Commissioner",
+    location: "Austin, TX"
+  },
+  {
+    quote: "The renovation of our historic building seamlessly blended modern functionality with classic architecture. Truly exceptional work.",
+    author: "Patricia Williams",
+    title: "President, Williams Foundation",
+    location: "Boston, MA"
+  }
 ];
 
 function useScrollAnimation() {
@@ -212,6 +247,36 @@ function AboutSection() {
 }
 
 function GallerySection() {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const openLightbox = (index: number) => {
+    setCurrentIndex(index);
+    setLightboxOpen(true);
+  };
+
+  const closeLightbox = () => setLightboxOpen(false);
+
+  const goToPrevious = useCallback(() => {
+    setCurrentIndex((prev) => (prev === 0 ? galleryImages.length - 1 : prev - 1));
+  }, []);
+
+  const goToNext = useCallback(() => {
+    setCurrentIndex((prev) => (prev === galleryImages.length - 1 ? 0 : prev + 1));
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!lightboxOpen) return;
+      if (e.key === "ArrowLeft") goToPrevious();
+      if (e.key === "ArrowRight") goToNext();
+      if (e.key === "Escape") closeLightbox();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxOpen, goToPrevious, goToNext]);
+
   return (
     <section id="portfolio" className="py-20 md:py-28 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -232,6 +297,7 @@ function GallerySection() {
             <AnimatedSection key={index}>
               <div
                 className="group relative overflow-hidden rounded-md aspect-[4/3] cursor-pointer"
+                onClick={() => openLightbox(index)}
                 data-testid={`gallery-image-${index}`}
               >
                 <img
@@ -247,6 +313,132 @@ function GallerySection() {
             </AnimatedSection>
           ))}
         </div>
+      </div>
+
+      <Dialog open={lightboxOpen} onOpenChange={setLightboxOpen}>
+        <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-none">
+          <VisuallyHidden>
+            <DialogTitle>Gallery Image Viewer</DialogTitle>
+          </VisuallyHidden>
+          <div className="relative flex items-center justify-center h-[90vh]">
+            <button
+              onClick={closeLightbox}
+              className="absolute top-4 right-4 z-50 text-white/80 hover:text-white transition-colors"
+              aria-label="Close lightbox"
+              data-testid="button-lightbox-close"
+            >
+              <X className="w-8 h-8" />
+            </button>
+
+            <button
+              onClick={goToPrevious}
+              className="absolute left-4 z-50 text-white/80 hover:text-white transition-colors p-2"
+              aria-label="Previous image"
+              data-testid="button-lightbox-prev"
+            >
+              <ChevronLeft className="w-10 h-10" />
+            </button>
+
+            <img
+              src={galleryImages[currentIndex].src}
+              alt={galleryImages[currentIndex].alt}
+              className="max-w-full max-h-full object-contain"
+              data-testid="lightbox-image"
+            />
+
+            <button
+              onClick={goToNext}
+              className="absolute right-4 z-50 text-white/80 hover:text-white transition-colors p-2"
+              aria-label="Next image"
+              data-testid="button-lightbox-next"
+            >
+              <ChevronRight className="w-10 h-10" />
+            </button>
+
+            <div className="absolute bottom-6 left-0 right-0 text-center">
+              <p className="text-white font-medium text-lg">{galleryImages[currentIndex].alt}</p>
+              <p className="text-white/60 text-sm mt-1">
+                {currentIndex + 1} / {galleryImages.length}
+              </p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
+
+function TestimonialsSection() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % testimonials.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [isPaused]);
+
+  return (
+    <section id="testimonials" className="py-20 md:py-28 bg-background">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection>
+          <div className="text-center mb-16">
+            <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+              What Our Clients Say
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Trusted by industry leaders and homeowners alike across the nation.
+            </p>
+          </div>
+        </AnimatedSection>
+
+        <AnimatedSection>
+          <div
+            className="relative"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            <div className="bg-card border border-card-border rounded-md p-8 md:p-12 text-center relative overflow-hidden">
+              <Quote className="w-12 h-12 text-primary/20 absolute top-6 left-6" />
+              
+              <div className="relative z-10">
+                <p className="text-lg md:text-xl lg:text-2xl text-foreground leading-relaxed mb-8 font-serif italic">
+                  "{testimonials[currentIndex].quote}"
+                </p>
+                
+                <div>
+                  <p className="font-semibold text-foreground text-lg">
+                    {testimonials[currentIndex].author}
+                  </p>
+                  <p className="text-muted-foreground text-sm">
+                    {testimonials[currentIndex].title}
+                  </p>
+                  <p className="text-muted-foreground/60 text-sm mt-1">
+                    {testimonials[currentIndex].location}
+                  </p>
+                </div>
+              </div>
+
+              <Quote className="w-12 h-12 text-primary/20 absolute bottom-6 right-6 rotate-180" />
+            </div>
+
+            <div className="flex justify-center gap-2 mt-6">
+              {testimonials.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentIndex(index)}
+                  className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+                    index === currentIndex ? "bg-primary w-8" : "bg-muted-foreground/30"
+                  }`}
+                  aria-label={`Go to testimonial ${index + 1}`}
+                  data-testid={`testimonial-dot-${index}`}
+                />
+              ))}
+            </div>
+          </div>
+        </AnimatedSection>
       </div>
     </section>
   );
@@ -507,6 +699,7 @@ export default function HomePage() {
       <AboutSection />
       <GallerySection />
       <ServicesSection />
+      <TestimonialsSection />
       <TeamSection />
       <LocationsSection />
       <ContactSection />
