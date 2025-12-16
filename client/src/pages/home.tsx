@@ -2,7 +2,16 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown, ChevronLeft, ChevronRight, X, Quote } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { contactFormSchema, type ContactFormData } from "@shared/schema";
+import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown, ChevronLeft, ChevronRight, X, Quote, Send, Loader2 } from "lucide-react";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 import heroImage from "@assets/generated_images/modern_skyscraper_hero_image.png";
@@ -13,6 +22,12 @@ import urbanImage from "@assets/generated_images/urban_planning_rendering.png";
 import sustainableImage from "@assets/generated_images/sustainable_green_building.png";
 import museumImage from "@assets/generated_images/museum_architectural_design.png";
 import waterfrontImage from "@assets/generated_images/waterfront_residential_complex.png";
+import penthouseImage from "@assets/generated_images/luxury_penthouse_terrace_pool.png";
+import museumInteriorImage from "@assets/generated_images/contemporary_museum_interior_spiral.png";
+import beachfrontImage from "@assets/generated_images/beachfront_villa_cantilever_design.png";
+import corporateHqImage from "@assets/generated_images/futuristic_corporate_headquarters_building.png";
+import hotelLobbyImage from "@assets/generated_images/luxury_hotel_lobby_atrium.png";
+import hillsideImage from "@assets/generated_images/hillside_cantilever_residence_sunset.png";
 
 import team1 from "@assets/generated_images/male_architect_headshot_1.png";
 import team2 from "@assets/generated_images/female_architect_headshot_1.png";
@@ -42,6 +57,12 @@ const galleryImages = [
   { src: sustainableImage, alt: "Sustainable Green Building" },
   { src: museumImage, alt: "Museum Architectural Design" },
   { src: waterfrontImage, alt: "Waterfront Residential Complex" },
+  { src: penthouseImage, alt: "Luxury Penthouse Terrace" },
+  { src: museumInteriorImage, alt: "Contemporary Museum Interior" },
+  { src: beachfrontImage, alt: "Beachfront Villa Design" },
+  { src: corporateHqImage, alt: "Futuristic Corporate Headquarters" },
+  { src: hotelLobbyImage, alt: "Luxury Hotel Lobby" },
+  { src: hillsideImage, alt: "Hillside Cantilever Residence" },
 ];
 
 const services = [
@@ -589,42 +610,179 @@ function LocationsSection() {
 }
 
 function ContactSection() {
+  const { toast } = useToast();
+  const form = useForm<ContactFormData>({
+    resolver: zodResolver(contactFormSchema),
+    defaultValues: {
+      name: "",
+      address: "",
+      message: "",
+      phone: "",
+      email: "",
+    },
+  });
+
+  const mutation = useMutation({
+    mutationFn: async (data: ContactFormData) => {
+      const response = await apiRequest("POST", "/api/contact", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Message Sent!",
+        description: "Thank you for reaching out. We'll get back to you shortly.",
+      });
+      form.reset();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to send message",
+        description: error.message || "Please try again or call us directly.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: ContactFormData) => {
+    mutation.mutate(data);
+  };
+
   return (
     <section id="contact" className="py-20 md:py-28 bg-muted/30">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <AnimatedSection>
-          <div className="text-center">
+          <div className="text-center mb-12">
             <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
               Ready to Start Your Project?
             </h2>
-            <p className="text-muted-foreground text-lg mb-10 max-w-2xl mx-auto">
-              Let's discuss how we can bring your architectural vision to life. 
-              Our team is ready to listen.
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Fill out the form below and our team will get back to you within 24 hours.
+              Or call us directly for immediate assistance.
             </p>
             
-            <div className="mb-8">
+            <div className="mt-6">
               <a
                 href={PHONE_LINK}
-                className="inline-flex items-center gap-3 text-3xl md:text-4xl lg:text-5xl font-display font-bold text-primary transition-colors"
+                className="inline-flex items-center gap-2 text-xl md:text-2xl font-display font-bold text-primary transition-colors"
                 data-testid="link-phone-contact"
               >
-                <Phone className="w-8 h-8 md:w-10 md:h-10" />
+                <Phone className="w-6 h-6" />
                 {PHONE_NUMBER}
               </a>
             </div>
-
-            <Button
-              size="lg"
-              asChild
-              className="px-10 py-6 text-lg"
-              data-testid="button-call-contact"
-            >
-              <a href={PHONE_LINK} className="flex items-center gap-2">
-                <Phone className="w-5 h-5" />
-                Call Now
-              </a>
-            </Button>
           </div>
+        </AnimatedSection>
+
+        <AnimatedSection>
+          <Card className="p-6 md:p-8">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Full Name</Label>
+                  <Input
+                    id="name"
+                    placeholder="John Smith"
+                    {...form.register("name")}
+                    data-testid="input-name"
+                  />
+                  {form.formState.errors.name && (
+                    <p className="text-sm text-destructive">{form.formState.errors.name.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email Address</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="john@example.com"
+                    {...form.register("email")}
+                    data-testid="input-email"
+                  />
+                  {form.formState.errors.email && (
+                    <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone Number</Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="(555) 123-4567"
+                    {...form.register("phone")}
+                    data-testid="input-phone"
+                  />
+                  {form.formState.errors.phone && (
+                    <p className="text-sm text-destructive">{form.formState.errors.phone.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="address">Address</Label>
+                  <Input
+                    id="address"
+                    placeholder="123 Main St, City, State"
+                    {...form.register("address")}
+                    data-testid="input-address"
+                  />
+                  {form.formState.errors.address && (
+                    <p className="text-sm text-destructive">{form.formState.errors.address.message}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="message">Your Message</Label>
+                <Textarea
+                  id="message"
+                  placeholder="Tell us about your project..."
+                  rows={5}
+                  {...form.register("message")}
+                  data-testid="input-message"
+                />
+                {form.formState.errors.message && (
+                  <p className="text-sm text-destructive">{form.formState.errors.message.message}</p>
+                )}
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={mutation.isPending}
+                  className="w-full sm:w-auto px-8"
+                  data-testid="button-submit-contact"
+                >
+                  {mutation.isPending ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-5 h-5 mr-2" />
+                      Send Message
+                    </>
+                  )}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  asChild
+                  className="w-full sm:w-auto"
+                  data-testid="button-call-contact"
+                >
+                  <a href={PHONE_LINK} className="flex items-center gap-2">
+                    <Phone className="w-5 h-5" />
+                    Call Now
+                  </a>
+                </Button>
+              </div>
+            </form>
+          </Card>
         </AnimatedSection>
       </div>
     </section>
