@@ -11,7 +11,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { contactFormSchema, type ContactFormData } from "@shared/schema";
-import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown, ChevronLeft, ChevronRight, X, Quote, Send, Loader2, FileText } from "lucide-react";
+import { Phone, MapPin, Building2, Home, Compass, PenTool, Leaf, Wrench, ChevronDown, ChevronLeft, ChevronRight, X, Quote, Send, Loader2, FileText, Mail } from "lucide-react";
+import logoImage from "@assets/generated_images/professional_la_architecture_firm_logo.png";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 import heroImage from "@assets/generated_images/modern_skyscraper_hero_image.png";
@@ -48,6 +49,8 @@ import team16 from "@assets/generated_images/female_client_relations.png";
 
 const PHONE_NUMBER = "817-357-8105";
 const PHONE_LINK = `tel:+1${PHONE_NUMBER.replace(/-/g, "")}`;
+const EMAIL_ADDRESS = "support@lannylernerthearchitech.com";
+const EMAIL_LINK = `mailto:${EMAIL_ADDRESS}`;
 
 const galleryImages = [
   { src: residentialImage, alt: "Luxury Residential Architecture" },
@@ -841,20 +844,37 @@ function Footer() {
     <footer className="py-10 bg-card border-t border-card-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center">
+          <img
+            src={logoImage}
+            alt="LannyLernerthearchitech Logo"
+            className="h-20 w-20 mb-4 rounded-md"
+            data-testid="img-footer-logo"
+          />
           <h3 className="font-display text-xl font-bold text-foreground mb-2">
             LannyLernerthearchitech
           </h3>
           <p className="text-muted-foreground text-sm mb-4">
             Architecture Services Nationwide
           </p>
-          <a
-            href={PHONE_LINK}
-            className="text-muted-foreground text-sm flex items-center justify-center gap-2 mb-6"
-            data-testid="link-phone-footer"
-          >
-            <Phone className="w-4 h-4" />
-            {PHONE_NUMBER}
-          </a>
+          
+          <div className="flex flex-col sm:flex-row items-center gap-4 mb-6">
+            <a
+              href={PHONE_LINK}
+              className="text-muted-foreground text-sm flex items-center gap-2"
+              data-testid="link-phone-footer"
+            >
+              <Phone className="w-4 h-4" />
+              {PHONE_NUMBER}
+            </a>
+            <a
+              href={EMAIL_LINK}
+              className="text-muted-foreground text-sm flex items-center gap-2"
+              data-testid="link-email-footer"
+            >
+              <Mail className="w-4 h-4" />
+              {EMAIL_ADDRESS}
+            </a>
+          </div>
           
           <div className="mb-6">
             <a
